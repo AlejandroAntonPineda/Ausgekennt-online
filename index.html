@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Karten zur Verbindung</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Librería PeerJS para conexión directa entre dispositivos sin backend propio -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #FAFAFA;
+            --card-front: #DE6B48;
+            --card-back: #FFFFFF;
+            --text-main: #2F323A;
+            --text-light: #7A7D84;
+            --online-green: #2E9E63;
+            --waiting-amber: #D9822B;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+            color: var(--text-main);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.6rem, 6vw, 2.1rem);
+            margin: 0 0 12px 0;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        /* Panel de conexión online */
+        .multiplayer-bar {
+            width: 100%;
+            max-width: 360px;
+            background: white;
+            border: 1px solid #EBEBEB;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mp-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .mp-btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #E0E0E0;
+            background: #FAFAFA;
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .mp-btn--primary {
+            background: var(--card-front);
+            color: white;
+            border-color: var(--card-front);
+        }
+
+        .mp-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #E0E0E0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+
+        .mp-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            gap: 8px;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #CCCCCC;
+        }
+
+        .status-dot.waiting { background: var(--waiting-amber); }
+        .status-dot.connected { background: var(--online-green); }
+
+        .hidden { display: none !important; }
+
+        .controls {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px 15px;
+            font-size: 15px;
+            border-radius: 10px;
+            border: 1px solid #E0E0E0;
+            background-color: white;
+            color: var(--text-main);
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%237A7D84%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 10px auto;
+        }
+
+        .scene {
+            width: 100%;
+            max-width: 360px;
+            height: 48vh;
+            min-height: 290px;
+            max-height: 440px;
+            perspective: 1000px;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card__face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card__face--front {
+            background-color: var(--card-front);
+            color: white;
+            border: none;
+        }
+
+        .card__face--front h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin: 0;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .card__face--front p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            margin-top: 20px;
+            font-weight: 400;
+        }
+
+        .card__face--back {
+            background-color: var(--card-back);
+            transform: rotateY(180deg);
+            border: 1px solid #EBEBEB;
+        }
+
+        .category-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--card-front);
+            letter-spacing: 1.5px;
+            position: absolute;
+            top: 30px;
+            width: 85%;
+        }
+
+        .question-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3rem, 5.5vw, 1.7rem);
+            line-height: 1.4;
+            font-weight: 400;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Karten zur Verbindung</h1>
+
+    <!-- Barra de multijugador -->
+    <div class="multiplayer-bar">
+        <div class="mp-row" id="mpSetup">
+            <button class="mp-btn mp-btn--primary" onclick="createRoom()">Raum erstellen</button>
+            <input type="text" id="roomCodeInput" class="mp-input" placeholder="Code" maxlength="4">
+            <button class="mp-btn" onclick="joinRoomFromInput()">Beitreten</button>
+        </div>
+
+        <div class="mp-status hidden" id="mpActive">
+            <span class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Verbinde...</span>
+            </span>
+            <div class="mp-row">
+                <button class="mp-btn hidden" id="copyLinkBtn" onclick="copyInviteLink()">Link kopieren</button>
+                <button class="mp-btn" onclick="leaveRoom()">Trennen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <select id="versionSelect" onchange="handleVersionChange()">
+            <option value="general">Version: Für alle</option>
+            <option value="christian">Version: Für Christen</option>
+        </select>
+
+        <select id="categorySelect" onchange="handleCategoryChange()">
+            <!-- Las opciones se inyectan con JavaScript -->
+        </select>
+    </div>
+
+    <div class="scene">
+        <div class="card" id="gameCard" onclick="flipCard()">
+            <div class="card__face card__face--front">
+                <h2>FRAGE</h2>
+                <p>Tippen zum Umdrehen</p>
+            </div>
+            <div class="card__face card__face--back">
+                <div class="category-label" id="categoryDisplay">Kategorie</div>
+                <div class="question-text" id="questionDisplay">Die Frage wird hier angezeigt.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const database = {
+            christian: [
+                { category: "1. Mein Glaube & Meine Anker", questions: ["Wie war deine Begegnung mit Jesus?", "Welcher Bibelvers hat dein Leben geprägt?", "Wie beschreibst du deine aktuelle Beziehung zu Gott?"] },
+                { category: "2. Gemeinschaft & Rückhalt", questions: ["Was bedeutet es für dich, Zeit mit Gott zu verbringen?", "Was ist deine Lieblingsbibelstelle?", "Wie bringst du dich in deiner Ortsgemeinde ein?"] },
+                { category: "3. Sinn & Berufung", questions: ["Wie triffst du wichtige Entscheidungen in deinem Leben?", "Was glaubst du, ist deine Bestimmung im Reich Gottes?", "Welche biblische Figur inspiriert dich am meisten?"] },
+                { category: "4. Vertrauen & Verletzlichkeit", questions: ["Welche Hilfsmittel nutzt du, um im Alltag fest im Glauben zu stehen?", "Wie können wir uns gegenseitig im Gebet und in der Rechenschaftspflicht unterstützen?", "Welche Dienste oder Einsatzbereiche begeistern dich in der Kirche am meisten?", "Was war eine geistliche Wüste, die du überwunden hast, und was hast du daraus gelernt?"] },
+                { category: "5. Beziehung & Erwartungen", questions: ["Wie stellst du dir eine gottgefällige Partnerschaft vor?", "Welche Rolle spielen Vergebung und Gnade in deinen persönlichen Beziehungen?", "Wie gehst du mit doktrinären Unterschieden oder theologischen Meinungsverschiedenheiten um?", "Was sind deine unverhandelbaren Ziele in Bezug auf Ehe und Familie?", "Wer sind deine geistlichen Mentoren oder Menschen, die du um Rat fragst?"] }
+            ],
+            general: [
+                { category: "1. Mein Wahres Ich", questions: ["Was gefällt dir an dir selbst am besten?", "Wie wärst du gerne in der Zukunft?", "Wenn du ein Tier wärst, welches wärst du?", "Welches Lied fasst deine Persönlichkeit zusammen und warum?", "Welche vier Adjektive beschreiben dich am besten?", "Wie würden dich deine Freunde und Freundinnen beschreiben?", "Was wäre ein guter Titel für deine Autobiografie?", "Was denken viele Leute oft über dich, was aber gar nicht stimmt?", "Zu welchem Thema würdest du gerne befragt werden, damit man dich besser kennenlernt?", "Fällt es dir schwer, über dich selbst zu sprechen?", "Auf welchen deiner Charakterzüge bist du am meisten stolz?", "Was fehlt dir deiner Meinung nach, um ein besserer Mensch zu sein?", "Hältst du dich eher für einen rationalen oder einen emotionalen Menschen?"] },
+                { category: "2. Meine Wurzeln & Meine Geschichte", questions: ["An welche Kindheitserinnerung erinnerst du dich am lebhaftesten?", "Wann hast du gemerkt, dass du erwachsen geworden bist?", "Was vermisst du aus deiner Kindheit am meisten?", "Von welchem Familienmitglied hast du am meisten gelernt?", "Welches Familienmitglied ist dein größtes Vorbild?", "Was ist deine allererste Erinnerung im Leben?", "Wer ist deine wichtigste Bezugsperson im Leben?", "Wenn du eine Erfahrung in deinem Leben wiederholen könntest, welche wäre das?", "In welchem Moment deines Lebens warst du am glücklichsten?", "Was war der schwerste Moment deines Lebens und warum?"] },
+                { category: "3. Mein Offenes Herz", questions: ["Denkst du oft darüber nach, was dir passiert und was du fühlst?", "Welchen Gemütszustand magst du am wenigsten?", "Wovor hast du die größte irrationale Angst?", "An welchen Ort würdest du gehen, um für ein paar Tage abzuschalten?", "Wie lange ist es her, dass etwas passiert ist, das du zutiefst bereust?", "Würdest du dich schuldig fühlen, wenn du mit vielen Geheimnissen sterben würdest?", "Glaubst du, dass du ein offener Mensch für Veränderungen bist?", "Fühlst du dich schnell bedroht?", "Bei welcher Gelegenheit hast du dich vor anderen am meisten blamiert?", "Gibt es eine Gewohnheit, die du dir kürzlich angeeignet hast und die dein Leben verändert hat?"] },
+                { category: "4. Mein Innerer Kompass", questions: ["Was bedeutet Freiheit für dich?", "Welche drei Dinge schätzt du an einem Menschen am meisten?", "In welchen Situationen wärst du bereit zu lügen?", "Ist dir klar, was du im Leben suchst?", "Glaubst du, dass ein guter Ruf für dich wichtig ist?", "Mit wie viel Geld auf dem Konto würdest du dich entscheiden, in Rente zu gehen?", "Was ist deiner Meinung nach der schlimmste Fehler, den du je in deinem Leben begangen hast?", "Gibt es eine Sache, die du mit Händen und Füßen verteidigen würdest?", "Was motiviert dich, jeden Morgen aufzustehen?", "Wenn du die Macht dazu hättest, welche Veränderung würdest du in der Welt vornehmen?"] },
+                { category: "5. Unsere Verbindung", questions: ["Wenn du nur fünf Telefonnummern behalten dürftest, welche wären das?", "Welche Art von Menschen findest du besonders attraktiv?", "Welche Eigenschaften magst du an anderen Menschen, aber nicht an dir selbst?", "Auf welche Art gehst du am liebsten mit Menschen um?", "Wie würdest du deine Art von Humor beschreiben?", "Mit welcher Art von Menschen würdest du dich niemals gut verstehen?", "Bist du lieber der Chef oder nimmst du Befehle entgegen und führst sie aus?", "Was glaubst du, wäre ein perfektes Geschenk für mich?", "Was möchtest du am meisten über mich wissen?", "Über welche Themen diskutierst du am liebsten?", "Was würdest du an meiner Persönlichkeit ändern?"] },
+                { category: "6. Meine Welt & Meine Neugier", questions: ["Wo würdest du gerne leben?", "An welchem Ort würde dein perfekter Urlaub stattfinden?", "Was sind deine drei Lieblingsbands?", "Was ist dein Lieblingsbuch?", "Welche Superkraft hättest du gerne?", "Welche Fähigkeit würdest du gerne perfektionieren?", "Hältst du dich für einen abergläubischen Menschen?", "Wann hast du das meiste Geld für etwas völlig Entbehrliches ausgegeben?", "Wenn du nicht in deinem jetzigen Beruf arbeiten würdest, was hättest du dann gerne gemacht?", "Was macht dich in deinem Alltag am glücklichsten?", "Bei welcher Aktivität verlierst du völlig das Zeitgefühl?"] }
+            ]
+        };
+
+        // --- Estado compartido del juego ---
+        let gameState = {
+            version: 'general',
+            category: 'all',
+            flipped: false,
+            categoryText: 'Kategorie',
+            questionText: 'Die Frage wird hier angezeigt.'
+        };
+        let lastAskedQuestion = "";
+
+        // --- Variables de conexión P2P ---
+        const ROOM_PREFIX = 'karten-verbindung-v1-';
+        let peer = null;
+        let conn = null;
+        let currentRoomCode = null;
+        let isHost = false;
+
+        const cardElement = document.getElementById('gameCard');
+        const categoryDisplay = document.getElementById('categoryDisplay');
+        const questionDisplay = document.getElementById('questionDisplay');
+        const versionSelect = document.getElementById('versionSelect');
+        const categorySelect = document.getElementById('categorySelect');
+
+        const mpSetup = document.getElementById('mpSetup');
+        const mpActive = document.getElementById('mpActive');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const roomCodeInput = document.getElementById('roomCodeInput');
+
+        // --- Renderizado y sincronización de UI ---
+        function populateCategories(version) {
+            const categories = database[version];
+            categorySelect.innerHTML = '<option value="all">Alle Kategorien (Zufall)</option>';
+            categories.forEach((cat, index) => {
+                const option = document.createElement('option');
+                option.value = String(index);
+                option.textContent = cat.category;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        function applyState(state) {
+            gameState = { ...state };
+            lastAskedQuestion = state.questionText;
+
+            if (versionSelect.value !== state.version || categorySelect.options.length === 0) {
+                versionSelect.value = state.version;
+                populateCategories(state.version);
+            }
+
+            categorySelect.value = state.category;
+            categoryDisplay.textContent = state.categoryText;
+            questionDisplay.textContent = state.questionText;
+
+            cardElement.classList.toggle('is-flipped', state.flipped);
+        }
+
+        function sendState() {
+            if (conn && conn.open) {
+                conn.send({ type: 'SYNC', state: gameState });
+            }
+        }
+
+        // --- Acciones del usuario ---
+        function handleVersionChange() {
+            const newVersion = versionSelect.value;
+            populateCategories(newVersion);
+            applyState({
+                ...gameState,
+                version: newVersion,
+                category: 'all',
+                flipped: false
+            });
+            sendState();
+        }
+
+        function handleCategoryChange() {
+            applyState({
+                ...gameState,
+                category: categorySelect.value,
+                flipped: false
+            });
+            sendState();
+        }
+
+        function getRandomQuestion() {
+            const currentVersion = gameState.version;
+            const categoryValue = gameState.category;
+            let selectedCategory;
+            let selectedQuestion;
+
+            do {
+                if (categoryValue === "all") {
+                    const randomCategoryIndex = Math.floor(Math.random() * database[currentVersion].length);
+                    selectedCategory = database[currentVersion][randomCategoryIndex];
+                } else {
+                    selectedCategory = database[currentVersion][parseInt(categoryValue, 10)];
+                }
+                const randomQuestionIndex = Math.floor(Math.random() * selectedCategory.questions.length);
+                selectedQuestion = selectedCategory.questions[randomQuestionIndex];
+            } while (selectedQuestion === lastAskedQuestion && selectedCategory.questions.length > 1);
+
+            return {
+                category: selectedCategory.category,
+                question: selectedQuestion
+            };
+        }
+
+        function flipCard() {
+            if (!gameState.flipped) {
+                const newDraw = getRandomQuestion();
+                applyState({
+                    ...gameState,
+                    flipped: true,
+                    categoryText: newDraw.category,
+                    questionText: newDraw.question
+                });
+            } else {
+                applyState({
+                    ...gameState,
+                    flipped: false
+                });
+            }
+            sendState();
+        }
+
+        // --- Lógica Multijugador (PeerJS) ---
+        function generateCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function setStatus(text, stateClass) {
+            statusText.textContent = text;
+            statusDot.className = 'status-dot ' + (stateClass || '');
+        }
+
+        function setupConnection(connection) {
+            conn = connection;
+
+            conn.on('open', () => {
+                setStatus(`Verbunden (${currentRoomCode})`, 'connected');
+                copyLinkBtn.classList.add('hidden');
+                // El anfitrión envía el estado actual para alinear ambas pantallas al instante
+                if (isHost) {
+                    sendState();
+                }
+            });
+
+            conn.on('data', (data) => {
+                if (data && data.type === 'SYNC' && data.state) {
+                    applyState(data.state);
+                }
+            });
+
+            conn.on('close', () => {
+                setStatus(isHost ? `Raum ${currentRoomCode} · Getrennt` : 'Verbindung getrennt', 'waiting');
+                if (isHost) copyLinkBtn.classList.remove('hidden');
+            });
+        }
+
+        function createRoom() {
+            leaveRoom();
+            isHost = true;
+            currentRoomCode = generateCode();
+
+            mpSetup.classList.add('hidden');
+            mpActive.classList.remove('hidden');
+            setStatus('Raum wird erstellt...', 'waiting');
+
+            peer = new Peer(ROOM_PREFIX + currentRoomCode);
+
+            peer.on('open', () => {
+                setStatus(`Code: ${currentRoomCode} · Warte...`, 'waiting');
+                copyLinkBtn.classList.remove('hidden');
+            });
+
+            peer.on('connection', (incomingConn) => {
+                // Si ya había alguien conectado, cerramos la conexión anterior
+                if (conn && conn.open) conn.close();
+                setupConnection(incomingConn);
+            });
+
+            peer.on('error', (err) => {
+                if (err.type === 'unavailable-id') {
+                    createRoom(); // Reintenta con otro código si justo estaba ocupado
+                } else {
+                    setStatus('Verbindungsfehler', '');
+                }
+            });
+        }
+
+        function joinRoomFromInput() {
+            const code = roomCodeInput.value.trim().toUpperCase();
+            if (code.length !== 4) return;
+            joinRoom(code);
+        }
+
+        function joinRoom(code) {
+            leaveRoom();
+            isHost = false;
+            currentRoomCode = code.toUpperCase();
+
+            mpSetup.classList.add('hidden');
+            mpActive.classList.remove('hidden');
+            copyLinkBtn.classList.add('hidden');
+            setStatus(`Verbinde mit ${currentRoomCode}...`, 'waiting');
+
+            peer = new Peer();
+
+            peer.on('open', () => {
+                const outgoingConn = peer.connect(ROOM_PREFIX + currentRoomCode, { reliable: true });
+                setupConnection(outgoingConn);
+            });
+
+            peer.on('error', () => {
+                setStatus(`Raum ${currentRoomCode} nicht gefunden`, '');
+            });
+        }
+
+        function leaveRoom() {
+            if (conn) { conn.close(); conn = null; }
+            if (peer) { peer.destroy(); peer = null; }
+            currentRoomCode = null;
+            isHost = false;
+            mpActive.classList.add('hidden');
+            mpSetup.classList.remove('hidden');
+            copyLinkBtn.classList.add('hidden');
+        }
+
+        function copyInviteLink() {
+            if (!currentRoomCode) return;
+            const url = `${window.location.origin}${window.location.pathname}?room=${currentRoomCode}`;
+            navigator.clipboard.writeText(url).then(() => {
+                const original = copyLinkBtn.textContent;
+                copyLinkBtn.textContent = 'Kopiert!';
+                setTimeout(() => copyLinkBtn.textContent = original, 1500);
+            }).catch(() => {
+                prompt('Link zum Teilen:', url);
+            });
+        }
+
+        // --- Inicialización ---
+        window.onload = () => {
+            populateCategories(gameState.version);
+            applyState(gameState);
+
+            // Si alguien entra desde un enlace con ?room=XXXX, se conecta automáticamente
+            const params = new URLSearchParams(window.location.search);
+            const roomFromUrl = params.get('room');
+            if (roomFromUrl && roomFromUrl.length === 4) {
+                roomCodeInput.value = roomFromUrl.toUpperCase();
+                joinRoom(roomFromUrl);
+            }
+        };
+    </script>
+</body>
+</html>
