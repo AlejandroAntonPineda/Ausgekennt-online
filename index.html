@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Karten zur Verbindung</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <!-- Librería PeerJS para conexión directa entre dispositivos sin backend propio -->
+    <!-- Librería PeerJS para conexión directa entre dispositivos sin servidor propio -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         :root {
@@ -16,6 +16,8 @@
             --text-light: #7A7D84;
             --online-green: #2E9E63;
             --waiting-amber: #D9822B;
+            --my-bubble: #FDF1ED;
+            --my-bubble-border: #F3CBBF;
         }
 
         body {
@@ -24,17 +26,17 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             min-height: 100dvh;
             margin: 0;
-            padding: 15px;
+            padding: 16px 15px 30px;
             box-sizing: border-box;
             color: var(--text-main);
+            overflow-y: auto;
         }
 
         h1 {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(1.6rem, 6vw, 2.1rem);
+            font-size: clamp(1.5rem, 5.5vw, 2rem);
             margin: 0 0 12px 0;
             color: var(--text-main);
             text-align: center;
@@ -43,12 +45,12 @@
         /* Panel de conexión online */
         .multiplayer-bar {
             width: 100%;
-            max-width: 360px;
+            max-width: 380px;
             background: white;
             border: 1px solid #EBEBEB;
             border-radius: 12px;
             padding: 10px 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -113,6 +115,7 @@
             height: 8px;
             border-radius: 50%;
             background: #CCCCCC;
+            flex-shrink: 0;
         }
 
         .status-dot.waiting { background: var(--waiting-amber); }
@@ -122,17 +125,17 @@
 
         .controls {
             width: 100%;
-            max-width: 360px;
+            max-width: 380px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            margin-bottom: 18px;
+            gap: 8px;
+            margin-bottom: 14px;
         }
 
         select {
             width: 100%;
-            padding: 11px 15px;
-            font-size: 15px;
+            padding: 10px 14px;
+            font-size: 14px;
             border-radius: 10px;
             border: 1px solid #E0E0E0;
             background-color: white;
@@ -142,18 +145,17 @@
             appearance: none;
             background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%237A7D84%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
             background-repeat: no-repeat;
-            background-position: right 15px top 50%;
+            background-position: right 14px top 50%;
             background-size: 10px auto;
         }
 
         .scene {
             width: 100%;
-            max-width: 360px;
-            height: 48vh;
-            min-height: 290px;
-            max-height: 440px;
+            max-width: 380px;
+            height: 245px;
             perspective: 1000px;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
+            flex-shrink: 0;
         }
 
         .card {
@@ -180,7 +182,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 30px;
+            padding: 24px 22px;
             box-sizing: border-box;
             text-align: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
@@ -194,16 +196,16 @@
 
         .card__face--front h2 {
             font-family: 'Playfair Display', serif;
-            font-size: 2.2rem;
+            font-size: 2rem;
             margin: 0;
             letter-spacing: 2px;
             font-weight: 500;
         }
 
         .card__face--front p {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             opacity: 0.85;
-            margin-top: 20px;
+            margin-top: 14px;
             font-weight: 400;
         }
 
@@ -214,22 +216,156 @@
         }
 
         .category-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             text-transform: uppercase;
             font-weight: 600;
             color: var(--card-front);
-            letter-spacing: 1.5px;
+            letter-spacing: 1.3px;
             position: absolute;
-            top: 30px;
-            width: 85%;
+            top: 18px;
+            width: 88%;
         }
 
         .question-text {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(1.3rem, 5.5vw, 1.7rem);
-            line-height: 1.4;
+            font-size: clamp(1.15rem, 4.8vw, 1.45rem);
+            line-height: 1.38;
             font-weight: 400;
             color: var(--text-main);
+            margin-top: 12px;
+        }
+
+        /* Sección de respuestas */
+        .answers-panel {
+            width: 100%;
+            max-width: 380px;
+            background: white;
+            border: 1px solid #EBEBEB;
+            border-radius: 14px;
+            padding: 12px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .answers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .typing-badge {
+            font-size: 0.75rem;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--card-front);
+            font-style: italic;
+        }
+
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .answers-empty {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            padding: 14px 8px;
+        }
+
+        .answer-bubble {
+            max-width: 88%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .answer-bubble--mine {
+            align-self: flex-end;
+            background: var(--my-bubble);
+            border: 1px solid var(--my-bubble-border);
+            border-bottom-right-radius: 4px;
+        }
+
+        .answer-bubble--partner {
+            align-self: flex-start;
+            background: #F4F5F7;
+            border: 1px solid #E6E8EC;
+            border-bottom-left-radius: 4px;
+        }
+
+        .answer-meta {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .answer-bubble--mine .answer-meta {
+            color: var(--card-front);
+        }
+
+        .answer-form {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            border-top: 1px solid #F0F0F0;
+            padding-top: 10px;
+        }
+
+        .answer-input {
+            flex: 1;
+            min-height: 40px;
+            max-height: 100px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid #E0E0E0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+            line-height: 1.35;
+        }
+
+        .answer-input:focus {
+            border-color: var(--card-front);
+        }
+
+        .send-btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: var(--card-front);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            height: 40px;
+        }
+
+        .send-btn:active {
+            opacity: 0.85;
         }
     </style>
 </head>
@@ -281,6 +417,30 @@
         </div>
     </div>
 
+    <!-- Panel para escribir y leer respuestas (visible cuando hay una carta volteada) -->
+    <div class="answers-panel hidden" id="answersPanel">
+        <div class="answers-header">
+            <span>Antworten</span>
+            <span class="typing-badge hidden" id="typingBadge">Partner schreibt...</span>
+        </div>
+
+        <div class="answers-list" id="answersList">
+            <div class="answers-empty">Noch keine Antworten. Schreib deine Antwort unten.</div>
+        </div>
+
+        <form class="answer-form" onsubmit="submitAnswer(event)">
+            <textarea
+                id="answerInput"
+                class="answer-input"
+                rows="1"
+                placeholder="Deine Antwort schreiben..."
+                oninput="handleTypingInput()"
+                onkeydown="handleAnswerKeydown(event)"
+            ></textarea>
+            <button type="submit" class="send-btn">Senden</button>
+        </form>
+    </div>
+
     <script>
         const database = {
             christian: [
@@ -300,13 +460,17 @@
             ]
         };
 
+        // ID único de esta sesión para distinguir mis respuestas de las del otro jugador
+        const myClientId = 'p-' + Math.random().toString(36).slice(2, 10);
+
         // --- Estado compartido del juego ---
         let gameState = {
             version: 'general',
             category: 'all',
             flipped: false,
             categoryText: 'Kategorie',
-            questionText: 'Die Frage wird hier angezeigt.'
+            questionText: 'Die Frage wird hier angezeigt.',
+            answers: []
         };
         let lastAskedQuestion = "";
 
@@ -316,6 +480,8 @@
         let conn = null;
         let currentRoomCode = null;
         let isHost = false;
+        let typingSendTimeout = null;
+        let partnerTypingTimeout = null;
 
         const cardElement = document.getElementById('gameCard');
         const categoryDisplay = document.getElementById('categoryDisplay');
@@ -330,6 +496,11 @@
         const copyLinkBtn = document.getElementById('copyLinkBtn');
         const roomCodeInput = document.getElementById('roomCodeInput');
 
+        const answersPanel = document.getElementById('answersPanel');
+        const answersList = document.getElementById('answersList');
+        const answerInput = document.getElementById('answerInput');
+        const typingBadge = document.getElementById('typingBadge');
+
         // --- Renderizado y sincronización de UI ---
         function populateCategories(version) {
             const categories = database[version];
@@ -342,8 +513,51 @@
             });
         }
 
+        function renderAnswers() {
+            answersList.innerHTML = '';
+
+            if (!gameState.answers || gameState.answers.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'answers-empty';
+                empty.textContent = 'Noch keine Antworten. Schreib deine Antwort unten.';
+                answersList.appendChild(empty);
+                return;
+            }
+
+            gameState.answers.forEach((ans) => {
+                const isMine = ans.senderId === myClientId;
+                const bubble = document.createElement('div');
+                bubble.className = 'answer-bubble ' + (isMine ? 'answer-bubble--mine' : 'answer-bubble--partner');
+
+                const meta = document.createElement('div');
+                meta.className = 'answer-meta';
+
+                const author = document.createElement('span');
+                author.textContent = isMine ? 'Du' : 'Partner';
+
+                const time = document.createElement('span');
+                time.textContent = ans.time || '';
+
+                meta.appendChild(author);
+                meta.appendChild(time);
+
+                const body = document.createElement('div');
+                body.textContent = ans.text;
+
+                bubble.appendChild(meta);
+                bubble.appendChild(body);
+                answersList.appendChild(bubble);
+            });
+
+            // Desplaza automáticamente hacia la respuesta más reciente
+            answersList.scrollTop = answersList.scrollHeight;
+        }
+
         function applyState(state) {
-            gameState = { ...state };
+            gameState = {
+                ...state,
+                answers: Array.isArray(state.answers) ? [...state.answers] : []
+            };
             lastAskedQuestion = state.questionText;
 
             if (versionSelect.value !== state.version || categorySelect.options.length === 0) {
@@ -356,15 +570,22 @@
             questionDisplay.textContent = state.questionText;
 
             cardElement.classList.toggle('is-flipped', state.flipped);
+            answersPanel.classList.toggle('hidden', !state.flipped);
+
+            renderAnswers();
         }
 
-        function sendState() {
+        function sendPacket(payload) {
             if (conn && conn.open) {
-                conn.send({ type: 'SYNC', state: gameState });
+                conn.send(payload);
             }
         }
 
-        // --- Acciones del usuario ---
+        function sendState() {
+            sendPacket({ type: 'SYNC', state: gameState });
+        }
+
+        // --- Acciones de cartas y filtros ---
         function handleVersionChange() {
             const newVersion = versionSelect.value;
             populateCategories(newVersion);
@@ -372,7 +593,8 @@
                 ...gameState,
                 version: newVersion,
                 category: 'all',
-                flipped: false
+                flipped: false,
+                answers: []
             });
             sendState();
         }
@@ -381,7 +603,8 @@
             applyState({
                 ...gameState,
                 category: categorySelect.value,
-                flipped: false
+                flipped: false,
+                answers: []
             });
             sendState();
         }
@@ -416,7 +639,8 @@
                     ...gameState,
                     flipped: true,
                     categoryText: newDraw.category,
-                    questionText: newDraw.question
+                    questionText: newDraw.question,
+                    answers: [] // Nueva pregunta -> hilo limpio
                 });
             } else {
                 applyState({
@@ -425,6 +649,67 @@
                 });
             }
             sendState();
+        }
+
+        // --- Acciones de respuestas ---
+        function addAnswerToState(answer) {
+            if (gameState.answers.some((item) => item.id === answer.id)) return;
+            gameState.answers.push(answer);
+            renderAnswers();
+        }
+
+        function submitAnswer(event) {
+            event.preventDefault();
+            const text = answerInput.value.trim();
+            if (!text) return;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const newAnswer = {
+                id: myClientId + '-' + Date.now(),
+                senderId: myClientId,
+                text: text,
+                time: timeStr
+            };
+
+            addAnswerToState(newAnswer);
+            sendPacket({ type: 'ANSWER', answer: newAnswer });
+            sendPacket({ type: 'TYPING', isTyping: false });
+
+            answerInput.value = '';
+            answerInput.style.height = 'auto';
+            answerInput.focus();
+        }
+
+        function handleTypingInput() {
+            // Autoajuste de altura del cuadro de texto
+            answerInput.style.height = 'auto';
+            answerInput.style.height = Math.min(answerInput.scrollHeight, 100) + 'px';
+
+            sendPacket({ type: 'TYPING', isTyping: answerInput.value.trim().length > 0 });
+            clearTimeout(typingSendTimeout);
+            typingSendTimeout = setTimeout(() => {
+                sendPacket({ type: 'TYPING', isTyping: false });
+            }, 2500);
+        }
+
+        function handleAnswerKeydown(event) {
+            // Enter envía la respuesta; Shift+Enter hace salto de línea
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                submitAnswer(event);
+            }
+        }
+
+        function showPartnerTyping(isTyping) {
+            clearTimeout(partnerTypingTimeout);
+            typingBadge.classList.toggle('hidden', !isTyping);
+            if (isTyping) {
+                partnerTypingTimeout = setTimeout(() => {
+                    typingBadge.classList.add('hidden');
+                }, 3500);
+            }
         }
 
         // --- Lógica Multijugador (PeerJS) ---
@@ -448,19 +733,26 @@
             conn.on('open', () => {
                 setStatus(`Verbunden (${currentRoomCode})`, 'connected');
                 copyLinkBtn.classList.add('hidden');
-                // El anfitrión envía el estado actual para alinear ambas pantallas al instante
                 if (isHost) {
                     sendState();
                 }
             });
 
             conn.on('data', (data) => {
-                if (data && data.type === 'SYNC' && data.state) {
+                if (!data || !data.type) return;
+
+                if (data.type === 'SYNC' && data.state) {
                     applyState(data.state);
+                } else if (data.type === 'ANSWER' && data.answer) {
+                    showPartnerTyping(false);
+                    addAnswerToState(data.answer);
+                } else if (data.type === 'TYPING') {
+                    showPartnerTyping(Boolean(data.isTyping));
                 }
             });
 
             conn.on('close', () => {
+                showPartnerTyping(false);
                 setStatus(isHost ? `Raum ${currentRoomCode} · Getrennt` : 'Verbindung getrennt', 'waiting');
                 if (isHost) copyLinkBtn.classList.remove('hidden');
             });
@@ -483,14 +775,13 @@
             });
 
             peer.on('connection', (incomingConn) => {
-                // Si ya había alguien conectado, cerramos la conexión anterior
                 if (conn && conn.open) conn.close();
                 setupConnection(incomingConn);
             });
 
             peer.on('error', (err) => {
                 if (err.type === 'unavailable-id') {
-                    createRoom(); // Reintenta con otro código si justo estaba ocupado
+                    createRoom();
                 } else {
                     setStatus('Verbindungsfehler', '');
                 }
@@ -526,6 +817,7 @@
         }
 
         function leaveRoom() {
+            showPartnerTyping(false);
             if (conn) { conn.close(); conn = null; }
             if (peer) { peer.destroy(); peer = null; }
             currentRoomCode = null;
@@ -547,12 +839,16 @@
             });
         }
 
+        // Permite unirse pulsando Enter en el campo del código
+        roomCodeInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') joinRoomFromInput();
+        });
+
         // --- Inicialización ---
         window.onload = () => {
             populateCategories(gameState.version);
             applyState(gameState);
 
-            // Si alguien entra desde un enlace con ?room=XXXX, se conecta automáticamente
             const params = new URLSearchParams(window.location.search);
             const roomFromUrl = params.get('room');
             if (roomFromUrl && roomFromUrl.length === 4) {
