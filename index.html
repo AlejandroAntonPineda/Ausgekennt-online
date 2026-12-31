@@ -16,6 +16,7 @@
             --text-light: #7A7D84;
             --online-green: #2E9E63;
             --waiting-amber: #D9822B;
+            --danger-red: #C84B31;
             --my-bubble: #FDF1ED;
             --my-bubble-border: #F3CBBF;
         }
@@ -50,7 +51,7 @@
             border: 1px solid #EBEBEB;
             border-radius: 12px;
             padding: 10px 12px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -76,10 +77,20 @@
             white-space: nowrap;
         }
 
+        .mp-btn:active {
+            opacity: 0.85;
+        }
+
         .mp-btn--primary {
             background: var(--card-front);
             color: white;
             border-color: var(--card-front);
+        }
+
+        .mp-btn--danger {
+            color: var(--danger-red);
+            border-color: #F0CFC8;
+            background: #FFF9F8;
         }
 
         .mp-input {
@@ -122,6 +133,45 @@
         .status-dot.connected { background: var(--online-green); }
 
         .hidden { display: none !important; }
+
+        /* Barra de acceso rápido al historial */
+        .history-bar {
+            width: 100%;
+            max-width: 380px;
+            margin-bottom: 10px;
+        }
+
+        .history-open-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #EBEBEB;
+            background: white;
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+        }
+
+        .history-open-btn:active {
+            background: #F7F7F7;
+        }
+
+        .history-badge {
+            background: var(--my-bubble);
+            color: var(--card-front);
+            border: 1px solid var(--my-bubble-border);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
 
         .controls {
             width: 100%;
@@ -259,6 +309,25 @@
             color: var(--text-light);
             text-transform: uppercase;
             letter-spacing: 1px;
+            gap: 8px;
+        }
+
+        .answers-header-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .saved-pill {
+            font-size: 0.68rem;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--online-green);
+            background: #EDF8F2;
+            border: 1px solid #C6EAD6;
+            padding: 1px 7px;
+            border-radius: 999px;
         }
 
         .typing-badge {
@@ -367,6 +436,189 @@
         .send-btn:active {
             opacity: 0.85;
         }
+
+        /* Modal del historial */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(47, 50, 58, 0.45);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            max-height: 88dvh;
+            background: var(--bg-color);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: white;
+            padding: 14px 16px;
+            border-bottom: 1px solid #EBEBEB;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .modal-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #E5E5E5;
+            background: #FAFAFA;
+            color: var(--text-main);
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-toolbar {
+            background: white;
+            padding: 10px 14px 12px;
+            border-bottom: 1px solid #EBEBEB;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-search {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid #E0E0E0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .history-search:focus {
+            border-color: var(--card-front);
+        }
+
+        .history-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .history-actions-row .mp-btn {
+            font-size: 0.76rem;
+            padding: 6px 10px;
+            flex: 1 1 auto;
+            text-align: center;
+        }
+
+        .history-notice {
+            background: #EDF8F2;
+            color: var(--online-green);
+            border-bottom: 1px solid #C6EAD6;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .history-list {
+            padding: 12px 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .history-item {
+            background: white;
+            border: 1px solid #EBEBEB;
+            border-radius: 13px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .history-item__top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .history-item__cat {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--card-front);
+            letter-spacing: 1px;
+        }
+
+        .history-item__date {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            white-space: nowrap;
+        }
+
+        .history-item__question {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem;
+            line-height: 1.35;
+            color: var(--text-main);
+        }
+
+        .history-item__answers {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .history-item__answers .answer-bubble {
+            font-size: 0.84rem;
+            padding: 7px 10px;
+            max-width: 92%;
+        }
+
+        .history-item__footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid #F2F2F2;
+        }
+
+        .history-item__footer .mp-btn {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+        }
     </style>
 </head>
 <body>
@@ -391,6 +643,14 @@
                 <button class="mp-btn" onclick="leaveRoom()">Trennen</button>
             </div>
         </div>
+    </div>
+
+    <!-- Acceso al historial guardado -->
+    <div class="history-bar">
+        <button class="history-open-btn" onclick="openHistoryModal()">
+            <span>Gespeicherte Antworten (Verlauf)</span>
+            <span class="history-badge" id="historyCountBadge">0</span>
+        </button>
     </div>
 
     <div class="controls">
@@ -420,7 +680,10 @@
     <!-- Panel para escribir y leer respuestas (visible cuando hay una carta volteada) -->
     <div class="answers-panel hidden" id="answersPanel">
         <div class="answers-header">
-            <span>Antworten</span>
+            <span class="answers-header-left">
+                <span>Antworten</span>
+                <span class="saved-pill hidden" id="savedPill">Gespeichert</span>
+            </span>
             <span class="typing-badge hidden" id="typingBadge">Partner schreibt...</span>
         </div>
 
@@ -439,6 +702,40 @@
             ></textarea>
             <button type="submit" class="send-btn">Senden</button>
         </form>
+    </div>
+
+    <!-- Modal del historial de preguntas respondidas -->
+    <div class="modal-backdrop hidden" id="historyModal" onclick="handleModalBackdropClick(event)">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <h2 class="modal-title" id="historyModalTitle">Verlauf</h2>
+                    <span class="history-badge" id="modalCountBadge">0</span>
+                </div>
+                <button class="modal-close-btn" onclick="closeHistoryModal()" aria-label="Schließen">✕</button>
+            </div>
+
+            <div class="modal-toolbar">
+                <input
+                    type="search"
+                    id="historySearchInput"
+                    class="history-search"
+                    placeholder="Fragen oder Antworten durchsuchen..."
+                    oninput="renderHistoryModal()"
+                >
+                <div class="history-actions-row">
+                    <button class="mp-btn" onclick="exportHistoryTxt()">Export (.txt)</button>
+                    <button class="mp-btn" onclick="exportHistoryJson()">Backup (.json)</button>
+                    <button class="mp-btn" onclick="triggerImportJson()">Importieren</button>
+                    <button class="mp-btn mp-btn--danger" onclick="clearAllHistory()">Alles löschen</button>
+                </div>
+                <input type="file" id="importJsonInput" class="hidden" accept="application/json,.json" onchange="importHistoryJson(event)">
+            </div>
+
+            <div class="history-notice hidden" id="historyNotice"></div>
+
+            <div class="history-list" id="historyList"></div>
+        </div>
     </div>
 
     <script>
@@ -460,8 +757,142 @@
             ]
         };
 
-        // ID único de esta sesión para distinguir mis respuestas de las del otro jugador
-        const myClientId = 'p-' + Math.random().toString(36).slice(2, 10);
+        // Claves de almacenamiento local (persiste entre recargas en este navegador)
+        const CLIENT_ID_KEY = 'karten_verbindung_client_id_v1';
+        const HISTORY_STORAGE_KEY = 'karten_verbindung_history_v1';
+        const DEFAULT_QUESTION_PLACEHOLDER = 'Die Frage wird hier angezeigt.';
+
+        function getOrCreateClientId() {
+            try {
+                let saved = localStorage.getItem(CLIENT_ID_KEY);
+                if (!saved) {
+                    saved = 'p-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+                    localStorage.setItem(CLIENT_ID_KEY, saved);
+                }
+                return saved;
+            } catch (e) {
+                return 'p-' + Math.random().toString(36).slice(2, 10);
+            }
+        }
+
+        // ID persistente de este dispositivo para mantener siempre "Du" vs "Partner"
+        const myClientId = getOrCreateClientId();
+
+        // --- Historial persistente en localStorage ---
+        let historyStore = {};
+        let noticeTimeout = null;
+
+        function makeQuestionKey(version, questionText) {
+            return `${version || 'general'}::${questionText}`;
+        }
+
+        function loadHistoryFromStorage() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveHistoryToStorage() {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyStore));
+            } catch (e) {
+                // Ignora errores si el navegador está en modo privado restrictivo
+            }
+            updateHistoryBadges();
+        }
+
+        function normalizeAnswersList(answers) {
+            const byId = new Map();
+            (answers || []).forEach((ans) => {
+                if (!ans || !ans.id || typeof ans.text !== 'string') return;
+                byId.set(ans.id, {
+                    id: ans.id,
+                    senderId: ans.senderId || 'partner',
+                    text: ans.text,
+                    time: ans.time || '',
+                    date: ans.date || '',
+                    createdAt: typeof ans.createdAt === 'number' ? ans.createdAt : 0
+                });
+            });
+            return Array.from(byId.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        }
+
+        function upsertHistoryEntry(version, categoryText, questionText, answersArray) {
+            if (!questionText || questionText === DEFAULT_QUESTION_PLACEHOLDER) return;
+            if (!Array.isArray(answersArray) || answersArray.length === 0) return;
+
+            const key = makeQuestionKey(version, questionText);
+            const existing = historyStore[key];
+            const mergedAnswers = normalizeAnswersList([
+                ...(existing ? existing.answers : []),
+                ...answersArray
+            ]);
+
+            if (mergedAnswers.length === 0) return;
+
+            const latestTs = mergedAnswers.reduce(
+                (max, ans) => Math.max(max, ans.createdAt || 0),
+                existing ? (existing.updatedAt || 0) : 0
+            ) || Date.now();
+
+            historyStore[key] = {
+                key,
+                version: version || 'general',
+                category: categoryText || (existing ? existing.category : 'Kategorie'),
+                question: questionText,
+                updatedAt: latestTs,
+                answers: mergedAnswers
+            };
+
+            saveHistoryToStorage();
+            if (!historyModal.classList.contains('hidden')) {
+                renderHistoryModal();
+            }
+        }
+
+        function mergeIncomingHistory(incomingStore) {
+            if (!incomingStore || typeof incomingStore !== 'object') return 0;
+
+            let newAnswersCount = 0;
+
+            Object.values(incomingStore).forEach((entry) => {
+                if (!entry || !entry.question || !Array.isArray(entry.answers) || entry.answers.length === 0) {
+                    return;
+                }
+                const version = entry.version || 'general';
+                const key = makeQuestionKey(version, entry.question);
+                const existing = historyStore[key];
+                const existingIds = new Set(existing ? existing.answers.map((a) => a.id) : []);
+
+                entry.answers.forEach((ans) => {
+                    if (ans && ans.id && !existingIds.has(ans.id)) {
+                        newAnswersCount++;
+                    }
+                });
+
+                upsertHistoryEntry(version, entry.category, entry.question, entry.answers);
+            });
+
+            // Si la carta abierta actualmente recibió respuestas del historial sincronizado, actualizar vista
+            if (gameState.flipped && gameState.questionText !== DEFAULT_QUESTION_PLACEHOLDER) {
+                const activeKey = makeQuestionKey(gameState.version, gameState.questionText);
+                const activeEntry = historyStore[activeKey];
+                if (activeEntry) {
+                    gameState.answers = normalizeAnswersList([
+                        ...gameState.answers,
+                        ...activeEntry.answers
+                    ]);
+                    renderAnswers();
+                }
+            }
+
+            return newAnswersCount;
+        }
 
         // --- Estado compartido del juego ---
         let gameState = {
@@ -469,7 +900,7 @@
             category: 'all',
             flipped: false,
             categoryText: 'Kategorie',
-            questionText: 'Die Frage wird hier angezeigt.',
+            questionText: DEFAULT_QUESTION_PLACEHOLDER,
             answers: []
         };
         let lastAskedQuestion = "";
@@ -500,6 +931,15 @@
         const answersList = document.getElementById('answersList');
         const answerInput = document.getElementById('answerInput');
         const typingBadge = document.getElementById('typingBadge');
+        const savedPill = document.getElementById('savedPill');
+
+        const historyCountBadge = document.getElementById('historyCountBadge');
+        const modalCountBadge = document.getElementById('modalCountBadge');
+        const historyModal = document.getElementById('historyModal');
+        const historyList = document.getElementById('historyList');
+        const historySearchInput = document.getElementById('historySearchInput');
+        const historyNotice = document.getElementById('historyNotice');
+        const importJsonInput = document.getElementById('importJsonInput');
 
         // --- Renderizado y sincronización de UI ---
         function populateCategories(version) {
@@ -513,10 +953,45 @@
             });
         }
 
+        function updateHistoryBadges() {
+            const count = Object.keys(historyStore).length;
+            historyCountBadge.textContent = String(count);
+            modalCountBadge.textContent = String(count);
+        }
+
+        function createAnswerBubbleElement(ans) {
+            const isMine = ans.senderId === myClientId;
+            const bubble = document.createElement('div');
+            bubble.className = 'answer-bubble ' + (isMine ? 'answer-bubble--mine' : 'answer-bubble--partner');
+
+            const meta = document.createElement('div');
+            meta.className = 'answer-meta';
+
+            const author = document.createElement('span');
+            author.textContent = isMine ? 'Du' : 'Partner';
+
+            const time = document.createElement('span');
+            const stamp = ans.date && ans.time ? `${ans.date} · ${ans.time}` : (ans.time || ans.date || '');
+            time.textContent = stamp;
+
+            meta.appendChild(author);
+            meta.appendChild(time);
+
+            const body = document.createElement('div');
+            body.textContent = ans.text;
+
+            bubble.appendChild(meta);
+            bubble.appendChild(body);
+            return bubble;
+        }
+
         function renderAnswers() {
             answersList.innerHTML = '';
 
-            if (!gameState.answers || gameState.answers.length === 0) {
+            const hasAnswers = Array.isArray(gameState.answers) && gameState.answers.length > 0;
+            savedPill.classList.toggle('hidden', !hasAnswers);
+
+            if (!hasAnswers) {
                 const empty = document.createElement('div');
                 empty.className = 'answers-empty';
                 empty.textContent = 'Noch keine Antworten. Schreib deine Antwort unten.';
@@ -525,28 +1000,7 @@
             }
 
             gameState.answers.forEach((ans) => {
-                const isMine = ans.senderId === myClientId;
-                const bubble = document.createElement('div');
-                bubble.className = 'answer-bubble ' + (isMine ? 'answer-bubble--mine' : 'answer-bubble--partner');
-
-                const meta = document.createElement('div');
-                meta.className = 'answer-meta';
-
-                const author = document.createElement('span');
-                author.textContent = isMine ? 'Du' : 'Partner';
-
-                const time = document.createElement('span');
-                time.textContent = ans.time || '';
-
-                meta.appendChild(author);
-                meta.appendChild(time);
-
-                const body = document.createElement('div');
-                body.textContent = ans.text;
-
-                bubble.appendChild(meta);
-                bubble.appendChild(body);
-                answersList.appendChild(bubble);
+                answersList.appendChild(createAnswerBubbleElement(ans));
             });
 
             // Desplaza automáticamente hacia la respuesta más reciente
@@ -554,9 +1008,19 @@
         }
 
         function applyState(state) {
+            const incomingAnswers = Array.isArray(state.answers) ? state.answers : [];
+            let mergedAnswers = [...incomingAnswers];
+
+            if (state.flipped && state.questionText && state.questionText !== DEFAULT_QUESTION_PLACEHOLDER) {
+                const savedEntry = historyStore[makeQuestionKey(state.version, state.questionText)];
+                if (savedEntry) {
+                    mergedAnswers = normalizeAnswersList([...savedEntry.answers, ...incomingAnswers]);
+                }
+            }
+
             gameState = {
                 ...state,
-                answers: Array.isArray(state.answers) ? [...state.answers] : []
+                answers: mergedAnswers
             };
             lastAskedQuestion = state.questionText;
 
@@ -572,6 +1036,10 @@
             cardElement.classList.toggle('is-flipped', state.flipped);
             answersPanel.classList.toggle('hidden', !state.flipped);
 
+            if (gameState.flipped && gameState.answers.length > 0) {
+                upsertHistoryEntry(gameState.version, gameState.categoryText, gameState.questionText, gameState.answers);
+            }
+
             renderAnswers();
         }
 
@@ -583,6 +1051,10 @@
 
         function sendState() {
             sendPacket({ type: 'SYNC', state: gameState });
+        }
+
+        function sendHistorySync() {
+            sendPacket({ type: 'HISTORY_SYNC', history: historyStore });
         }
 
         // --- Acciones de cartas y filtros ---
@@ -635,12 +1107,13 @@
         function flipCard() {
             if (!gameState.flipped) {
                 const newDraw = getRandomQuestion();
+                const savedEntry = historyStore[makeQuestionKey(gameState.version, newDraw.question)];
                 applyState({
                     ...gameState,
                     flipped: true,
                     categoryText: newDraw.category,
                     questionText: newDraw.question,
-                    answers: [] // Nueva pregunta -> hilo limpio
+                    answers: savedEntry ? [...savedEntry.answers] : []
                 });
             } else {
                 applyState({
@@ -653,8 +1126,10 @@
 
         // --- Acciones de respuestas ---
         function addAnswerToState(answer) {
+            if (!answer || !answer.id) return;
             if (gameState.answers.some((item) => item.id === answer.id)) return;
             gameState.answers.push(answer);
+            upsertHistoryEntry(gameState.version, gameState.categoryText, gameState.questionText, gameState.answers);
             renderAnswers();
         }
 
@@ -665,12 +1140,15 @@
 
             const now = new Date();
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
             const newAnswer = {
-                id: myClientId + '-' + Date.now(),
+                id: myClientId + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 senderId: myClientId,
                 text: text,
-                time: timeStr
+                time: timeStr,
+                date: dateStr,
+                createdAt: now.getTime()
             };
 
             addAnswerToState(newAnswer);
@@ -712,6 +1190,259 @@
             }
         }
 
+        // --- Interfaz del modal de Historial ---
+        function formatEntryDate(timestamp) {
+            if (!timestamp) return '';
+            const d = new Date(timestamp);
+            return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                + ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showHistoryNotice(message) {
+            clearTimeout(noticeTimeout);
+            historyNotice.textContent = message;
+            historyNotice.classList.remove('hidden');
+            noticeTimeout = setTimeout(() => {
+                historyNotice.classList.add('hidden');
+            }, 3500);
+        }
+
+        function openHistoryModal() {
+            historyModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderHistoryModal();
+        }
+
+        function closeHistoryModal() {
+            historyModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function handleModalBackdropClick(event) {
+            if (event.target === historyModal) {
+                closeHistoryModal();
+            }
+        }
+
+        function getSortedHistoryEntries() {
+            return Object.values(historyStore).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        }
+
+        function renderHistoryModal() {
+            const query = (historySearchInput.value || '').trim().toLowerCase();
+            const entries = getSortedHistoryEntries().filter((entry) => {
+                if (!query) return true;
+                const inQuestion = (entry.question || '').toLowerCase().includes(query);
+                const inCategory = (entry.category || '').toLowerCase().includes(query);
+                const inAnswers = (entry.answers || []).some((a) => (a.text || '').toLowerCase().includes(query));
+                return inQuestion || inCategory || inAnswers;
+            });
+
+            historyList.innerHTML = '';
+
+            if (entries.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'answers-empty';
+                empty.textContent = query
+                    ? 'Keine Treffer für deine Suche.'
+                    : 'Noch keine gespeicherten Antworten. Beantworte eine Frage, damit sie hier erscheint.';
+                historyList.appendChild(empty);
+                return;
+            }
+
+            entries.forEach((entry) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+
+                const top = document.createElement('div');
+                top.className = 'history-item__top';
+
+                const cat = document.createElement('span');
+                cat.className = 'history-item__cat';
+                cat.textContent = entry.category || 'Kategorie';
+
+                const date = document.createElement('span');
+                date.className = 'history-item__date';
+                date.textContent = formatEntryDate(entry.updatedAt);
+
+                top.appendChild(cat);
+                top.appendChild(date);
+
+                const question = document.createElement('div');
+                question.className = 'history-item__question';
+                question.textContent = entry.question;
+
+                const answersWrap = document.createElement('div');
+                answersWrap.className = 'history-item__answers';
+                entry.answers.forEach((ans) => {
+                    answersWrap.appendChild(createAnswerBubbleElement(ans));
+                });
+
+                const footer = document.createElement('div');
+                footer.className = 'history-item__footer';
+
+                const openBtn = document.createElement('button');
+                openBtn.className = 'mp-btn mp-btn--primary';
+                openBtn.textContent = 'Öffnen';
+                openBtn.onclick = () => openHistoryEntry(entry.key);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'mp-btn mp-btn--danger';
+                deleteBtn.textContent = 'Löschen';
+                deleteBtn.onclick = () => deleteHistoryEntry(entry.key);
+
+                footer.appendChild(openBtn);
+                footer.appendChild(deleteBtn);
+
+                item.appendChild(top);
+                item.appendChild(question);
+                item.appendChild(answersWrap);
+                item.appendChild(footer);
+
+                historyList.appendChild(item);
+            });
+        }
+
+        function openHistoryEntry(key) {
+            const entry = historyStore[key];
+            if (!entry) return;
+
+            const version = database[entry.version] ? entry.version : 'general';
+            const catIndex = database[version].findIndex((c) => c.category === entry.category);
+            const categoryValue = catIndex >= 0 ? String(catIndex) : 'all';
+
+            applyState({
+                version: version,
+                category: categoryValue,
+                flipped: true,
+                categoryText: entry.category,
+                questionText: entry.question,
+                answers: [...entry.answers]
+            });
+
+            closeHistoryModal();
+            sendState();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteHistoryEntry(key) {
+            if (!confirm('Diese gespeicherte Frage wirklich aus dem Verlauf löschen?')) return;
+            delete historyStore[key];
+            saveHistoryToStorage();
+            renderHistoryModal();
+        }
+
+        function clearAllHistory() {
+            if (Object.keys(historyStore).length === 0) return;
+            if (!confirm('Wirklich den gesamten Verlauf auf diesem Gerät löschen?')) return;
+            historyStore = {};
+            saveHistoryToStorage();
+            renderHistoryModal();
+            showHistoryNotice('Verlauf wurde gelöscht.');
+        }
+
+        // --- Exportar e Importar copias de seguridad ---
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function getTodayFileDate() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function exportHistoryTxt() {
+            const entries = getSortedHistoryEntries();
+            if (entries.length === 0) {
+                showHistoryNotice('Keine Antworten zum Exportieren vorhanden.');
+                return;
+            }
+
+            const lines = [
+                'KARTEN ZUR VERBINDUNG - GESPEICHERTE ANTWORTEN',
+                'Exportiert am: ' + formatEntryDate(Date.now()),
+                '==================================================',
+                ''
+            ];
+
+            entries.forEach((entry, idx) => {
+                lines.push(`${idx + 1}. [${entry.category}]`);
+                lines.push(`Frage: ${entry.question}`);
+                lines.push(`Letzte Antwort: ${formatEntryDate(entry.updatedAt)}`);
+                lines.push('');
+                entry.answers.forEach((ans) => {
+                    const who = ans.senderId === myClientId ? 'Du' : 'Partner';
+                    const stamp = ans.date && ans.time ? `${ans.date} ${ans.time}` : (ans.time || '');
+                    lines.push(`  - ${who} (${stamp}): ${ans.text}`);
+                });
+                lines.push('');
+                lines.push('--------------------------------------------------');
+                lines.push('');
+            });
+
+            downloadFile(lines.join('\n'), `karten-verlauf-${getTodayFileDate()}.txt`, 'text/plain;charset=utf-8');
+            showHistoryNotice('Textdatei wurde heruntergeladen.');
+        }
+
+        function exportHistoryJson() {
+            if (Object.keys(historyStore).length === 0) {
+                showHistoryNotice('Keine Antworten für ein Backup vorhanden.');
+                return;
+            }
+            const payload = {
+                app: 'Karten zur Verbindung',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                history: historyStore
+            };
+            downloadFile(
+                JSON.stringify(payload, null, 2),
+                `karten-verlauf-backup-${getTodayFileDate()}.json`,
+                'application/json;charset=utf-8'
+            );
+            showHistoryNotice('Backup (.json) wurde heruntergeladen.');
+        }
+
+        function triggerImportJson() {
+            importJsonInput.value = '';
+            importJsonInput.click();
+        }
+
+        function importHistoryJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const incoming = (parsed && parsed.history && typeof parsed.history === 'object')
+                        ? parsed.history
+                        : parsed;
+                    const added = mergeIncomingHistory(incoming);
+                    renderHistoryModal();
+                    if (conn && conn.open) {
+                        sendHistorySync();
+                    }
+                    showHistoryNotice(
+                        added > 0
+                            ? `Import erfolgreich: ${added} neue Antwort(en) hinzugefügt.`
+                            : 'Backup geladen (alle Antworten waren bereits gespeichert).'
+                    );
+                } catch (err) {
+                    showHistoryNotice('Fehler: Ungültige Backup-Datei.');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
         // --- Lógica Multijugador (PeerJS) ---
         function generateCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -733,6 +1464,8 @@
             conn.on('open', () => {
                 setStatus(`Verbunden (${currentRoomCode})`, 'connected');
                 copyLinkBtn.classList.add('hidden');
+                // Sincroniza los historiales guardados de ambos dispositivos al conectarse
+                sendHistorySync();
                 if (isHost) {
                     sendState();
                 }
@@ -748,6 +1481,11 @@
                     addAnswerToState(data.answer);
                 } else if (data.type === 'TYPING') {
                     showPartnerTyping(Boolean(data.isTyping));
+                } else if (data.type === 'HISTORY_SYNC' && data.history) {
+                    const added = mergeIncomingHistory(data.history);
+                    if (added > 0 && !historyModal.classList.contains('hidden')) {
+                        showHistoryNotice(`${added} Antwort(en) vom Partner synchronisiert.`);
+                    }
                 }
             });
 
@@ -844,8 +1582,17 @@
             if (event.key === 'Enter') joinRoomFromInput();
         });
 
+        // Cerrar modal con la tecla Escape
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !historyModal.classList.contains('hidden')) {
+                closeHistoryModal();
+            }
+        });
+
         // --- Inicialización ---
         window.onload = () => {
+            historyStore = loadHistoryFromStorage();
+            updateHistoryBadges();
             populateCategories(gameState.version);
             applyState(gameState);
 
